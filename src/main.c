@@ -97,19 +97,17 @@ void process_command(char **args, env_t *env_list)
 
 static void process_line(char *line, env_t **env_list)
 {
-    char **env_array = NULL;
-
-    if (has_output_redirect(line)) {
-        env_array = list_to_array(*env_list);
-        execute_with_output_redirect(line, env_array);
-        free_array(env_array);
-    } else if (has_pipe(line)) {
+    if (handle_redirections(line, env_list))
+        return;
+    if (has_pipe(line)) {
         handle_pipes(line, env_list);
-    } else if (has_semicolon(line)) {
-        handle_semicolons(line, env_list);
-    } else {
-        execute_single_command(line, env_list);
+        return;
     }
+    if (has_semicolon(line)) {
+        handle_semicolons(line, env_list);
+        return;
+    }
+    execute_single_command(line, env_list);
 }
 
 static void shell_loop(env_t *env_list)

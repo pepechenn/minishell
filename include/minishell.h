@@ -73,5 +73,6 @@ int count_cmds(char **commands);
 void free_pipes(int **pipes, int n_cmds);
 int has_output_redirect(char *line);
 void execute_with_output_redirect(char *line, char **env);
+int handle_redirections(char *line, env_t **env_list);
 
 #endif

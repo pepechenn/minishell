@@ -58,6 +58,19 @@ int apply_output_redirect(char *file)
     return 0;
 }
 
+int handle_redirections(char *line, env_t **env_list)
+{
+    char **env_array = NULL;
+
+    if (has_output_redirect(line)) {
+        env_array = list_to_array(*env_list);
+        execute_with_output_redirect(line, env_array);
+        free_array(env_array);
+        return 1;
+    }
+    return 0;
+}
+
 void execute_with_output_redirect(char *line, char **env)
 {
     redirect_t *redir = NULL;

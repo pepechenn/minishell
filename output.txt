@@ -1,5 +1,0 @@
-include
-Makefile
-mysh
-output.txt
-src

@@ -5,6 +5,7 @@
 ** minishell
 */
 
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +26,11 @@ typedef struct builtin_s {
     char *name;
     int (*function)(char **, char **, env_t **);
 } builtin_t;
+
+typedef struct redirect_s {
+    char *cmd;
+    char *file;
+} redirect_t;
 
 void display_prompt(void);
 char *read_command(void);
@@ -65,5 +71,7 @@ char **split_by_pipe(char *line);
 void execute_pipeline(char **commands, char **env);
 int count_cmds(char **commands);
 void free_pipes(int **pipes, int n_cmds);
+int has_output_redirect(char *line);
+void execute_with_output_redirect(char *line, char **env);
 
 #endif

@@ -17,7 +17,8 @@ SRC = src/main.c \
 	  src/builtins_utils.c \
 	  src/parser.c \
 	  src/pipes.c \
-	  src/my_utils3.c
+	  src/my_utils3.c \
+      src/redirection.c
 
 OBJ = $(SRC:.c=.o)
 

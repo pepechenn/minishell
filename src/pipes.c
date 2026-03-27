@@ -65,8 +65,79 @@ static void execute_pipe_simple(char *cmd1, char *cmd2, char **env)
     wait(NULL);
 }
 
+static int **create_pipes(int n_cmds)
+{
+    int **pipes = NULL;
+    int i = 0;
+
+    pipes = malloc(sizeof(int *) * (n_cmds - 1));
+    if (pipes == NULL)
+        return NULL;
+    while (i < n_cmds - 1) {
+        pipes[i] = malloc(sizeof(int) * 2);
+        if (pipes[i] == NULL)
+            return NULL;
+        pipe(pipes[i]);
+        i++;
+    }
+    return pipes;
+}
+
+static void setup_redirections(int **pipes, int i, int n_cmds)
+{
+    if (i > 0)
+        dup2(pipes[i - 1][0], STDIN_FILENO);
+    if (i < n_cmds - 1)
+        dup2(pipes[i][1], STDOUT_FILENO);
+}
+
+static void close_all_pipes(int **pipes, int n_cmds)
+{
+    int i = 0;
+
+    while (i < n_cmds - 1) {
+        close(pipes[i][0]);
+        close(pipes[i][1]);
+        i++;
+    }
+}
+
+static void wait_all_children(int n_cmds)
+{
+    int i = 0;
+
+    while (i < n_cmds) {
+        wait(NULL);
+        i++;
+    }
+}
+
+static void execute_pipe_multiple(char **commands, char **env, int n_cmds)
+{
+    int **pipes = create_pipes(n_cmds);
+    pid_t pid;
+    int i = 0;
+
+    while (i < n_cmds) {
+        pid = fork();
+        if (pid == 0) {
+            setup_redirections(pipes, i, n_cmds);
+            close_all_pipes(pipes, n_cmds);
+            execute_in_child(commands[i], env);
+        }
+        i++;
+    }
+    close_all_pipes(pipes, n_cmds);
+    wait_all_children(n_cmds);
+    free_pipes(pipes, n_cmds);
+}
+
 void execute_pipeline(char **commands, char **env)
 {
-    if (commands[0] != NULL && commands[1] != NULL && commands[2] == NULL)
+    int n_cmds = count_cmds(commands);
+
+    if (n_cmds == 2)
         execute_pipe_simple(commands[0], commands[1], env);
+    else if (n_cmds > 2)
+        execute_pipe_multiple(commands, env, n_cmds);
 }

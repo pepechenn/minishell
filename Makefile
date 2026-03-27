@@ -16,7 +16,8 @@ SRC = src/main.c \
 	  src/env_list2.c \
 	  src/builtins_utils.c \
 	  src/parser.c \
-	  src/pipes.c
+	  src/pipes.c \
+	  src/my_utils3.c
 
 OBJ = $(SRC:.c=.o)
 

@@ -63,5 +63,7 @@ void update_env_pwd(env_t **env_list, char *old_dir);
 char **split_by_semicolon(char *line);
 char **split_by_pipe(char *line);
 void execute_pipeline(char **commands, char **env);
+int count_cmds(char **commands);
+void free_pipes(int **pipes, int n_cmds);
 
 #endif

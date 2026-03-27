@@ -61,5 +61,7 @@ int my_atoi(char const *str);
 char *get_cd_path(char **args, env_t *env_list);
 void update_env_pwd(env_t **env_list, char *old_dir);
 char **split_by_semicolon(char *line);
+char **split_by_pipe(char *line);
+void execute_pipeline(char **commands, char **env);
 
 #endif

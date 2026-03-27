@@ -39,12 +39,38 @@ static void handle_semicolons(char *line, env_t **env_list)
     free_array(commands);
 }
 
+static void handle_pipes(char *line, env_t **env_list)
+{
+    char **commands = NULL;
+    char **env_array = NULL;
+
+    commands = split_by_pipe(line);
+    if (commands == NULL)
+        return;
+    env_array = list_to_array(*env_list);
+    execute_pipeline(commands, env_array);
+    free_array(env_array);
+    free_array(commands);
+}
+
 static int has_semicolon(char *line)
 {
     int i = 0;
 
     while (line[i] != '\0') {
         if (line[i] == ';')
+            return 1;
+        i++;
+    }
+    return 0;
+}
+
+static int has_pipe(char *line)
+{
+    int i = 0;
+
+    while (line[i] != '\0') {
+        if (line[i] == '|')
             return 1;
         i++;
     }
@@ -69,6 +95,16 @@ void process_command(char **args, env_t *env_list)
     free_array(args);
 }
 
+static void process_line(char *line, env_t **env_list)
+{
+    if (has_pipe(line))
+        handle_pipes(line, env_list);
+    else if (has_semicolon(line))
+        handle_semicolons(line, env_list);
+    else
+        execute_single_command(line, env_list);
+}
+
 static void shell_loop(env_t *env_list)
 {
     char *line = NULL;
@@ -78,10 +114,7 @@ static void shell_loop(env_t *env_list)
         line = read_command();
         if (line == NULL)
             break;
-        if (has_semicolon(line))
-            handle_semicolons(line, &env_list);
-        else
-            execute_single_command(line, &env_list);
+        process_line(line, &env_list);
         free(line);
     }
 }
